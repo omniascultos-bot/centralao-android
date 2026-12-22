@@ -1,0 +1,26 @@
+name: Build TWA
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build TWA
+        run: |
+          mkdir -p app
+          cd app
+          npx --yes @bubblewrap/cli init --manifest=../public/manifest.webmanifest --directory=. --skipPwaValidation
+          npx --yes @bubblewrap/cli build --skipPwaValidation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twa-build
+          path: app/app-release-signed.apk
+          
